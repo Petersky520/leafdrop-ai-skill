@@ -1,0 +1,8 @@
+interface:
+  display_name: "LeafDrop AI"
+  short_description: "叶面接触角测角、绿色助剂筛选与多目标配方寻优"
+  brand_color: "#1B5E20"
+  default_prompt: "使用 $leafdrop-ai 完成叶面液滴接触角测量、绿色助剂替代筛选或多目标农药配方优化。"
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,7 @@
+.orchestration/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.leafdrop*
+*.egg-info/
