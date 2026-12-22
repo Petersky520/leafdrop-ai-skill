@@ -152,13 +152,35 @@ def parser():
         p.add_argument("--input", nargs="+", type=Path)
     w = actions("workspace", "overview init")
     flag(w["init"], "confirm")
+    dd = command("disease-diagnose")
+    dd_inputs = dd.add_mutually_exclusive_group(required=True)
+    dd_inputs.add_argument("--input", type=Path)
+    dd_inputs.add_argument("--demo", choices=("wheat_stripe_rust_demo", "apple_blotch_demo", "cucumber_powdery_demo", "healthy_leaf_demo"))
+    dd.add_argument("--crop", default="auto", choices=("auto", "wheat", "rice", "apple", "cabbage", "tomato", "cucumber", "corn"))
+    dd.add_argument("--roi")
+    flag(dd, "no-normalize-lighting")
+    ds_cmd = command("disease-search")
+    ds_cmd.add_argument("--crop", default="auto", choices=("auto", "wheat", "rice", "apple", "cabbage", "tomato", "cucumber", "corn"))
+    ds_cmd.add_argument("--keyword", default="")
+    ds_cmd.add_argument("--limit", type=int, default=10)
+    tm = command("tank-mix")
+    tm.add_argument("--tank-volume-l", type=float, required=True)
+    tm.add_argument("--spray-volume-l-per-mu", type=float, default=30.0)
+    tm.add_argument("--pesticide-name", default="待配药剂")
+    tm.add_argument("--formulation-type", default="SC", choices=("WP", "WDG", "SC", "CS", "EW", "ME", "EC", "SL", "BIO"))
+    tm.add_argument("--dilution-ratio", type=float)
+    tm.add_argument("--dosage-per-mu", type=float)
+    tm.add_argument("--adjuvant-key")
+    tm.add_argument("--adjuvant-dosage-pct", type=float)
+    tm.add_argument("--secondary-agent", default="none",
+                    choices=("none", "copper_alkaline", "microbial_bio", "foliar_fertilizer", "organosilicone"))
     return root
 
 
 def doctor():
     modules = {}
     for name in ("models", "contact_angle", "omni_baseline", "formulation_db", "mobo",
-                 "benchmark_ledger", "report_exporter", "workspace"):
+                 "benchmark_ledger", "report_exporter", "workspace", "crop_disease", "tank_mix"):
         try:
             importlib.import_module("leafdrop_core."+name)
             modules[name] = True
@@ -445,6 +467,44 @@ def dispatch(args):
         return outputs
     if cmd == "adjuvants":
         return adjuvants(args)
+    if cmd == "disease-diagnose":
+        import numpy as np
+        from PIL import Image, ImageOps
+        from leafdrop_core import crop_disease as cd
+
+        if args.demo:
+            _, rgb = cd.generate_demo_disease_leaf(args.demo)
+        else:
+            if not args.input.is_file():
+                raise ValueError(f"找不到叶片图像文件：{args.input}")
+            with Image.open(args.input) as img:
+                rgb = np.asarray(ImageOps.exif_transpose(img).convert("RGB"), dtype=np.uint8)
+        roi = numbers(args.roi, float) if args.roi else None
+        return cd.analyze_leaf_disease(
+            rgb,
+            crop_hint=args.crop,
+            normalize_lighting=not args.no_normalize_lighting,
+            roi_box=roi,
+        )
+    if cmd == "disease-search":
+        from leafdrop_core import crop_disease as cd
+
+        records = cd.search_disease_knowledge(crop=args.crop, keyword=args.keyword, limit=args.limit)
+        return dict(count=len(records), diseases=records, disclaimer=cd.DISEASE_DISCLAIMER)
+    if cmd == "tank-mix":
+        from leafdrop_core import tank_mix as tm
+
+        return tm.calculate_tank_mix(
+            tank_volume_l=args.tank_volume_l,
+            spray_volume_l_per_mu=args.spray_volume_l_per_mu,
+            pesticide_name=args.pesticide_name,
+            formulation_type=args.formulation_type,
+            dilution_ratio=args.dilution_ratio,
+            dosage_per_mu=args.dosage_per_mu,
+            adjuvant_key=args.adjuvant_key,
+            adjuvant_dosage_pct=args.adjuvant_dosage_pct,
+            secondary_agent=args.secondary_agent,
+        )
     if cmd == "calibrate":
         return calibrate(args, ws)
     key = getattr(args, "case", None) or ws.state["active_case"]

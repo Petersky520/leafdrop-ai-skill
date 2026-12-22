@@ -42,7 +42,8 @@ class CliTests(unittest.TestCase):
     def test_doctor_demo_measure_and_reports(self):
         r = self.invoke("--pretty", "doctor")
         self.assertTrue(r["ready"] and r["dependencies"]["Pillow"])
-        self.assertEqual(r["version"], "1.0.0")
+        self.assertEqual(r["version"], "1.9.0")
+        self.assertTrue(r["modules"]["crop_disease"] and r["modules"]["tank_mix"])
         demo = self.invoke("demo", "--preset", "tilted_auto_level", "--measure", "--out-dir", self.dir)
         self.assertAlmostEqual(demo["theta_avg"], 76, delta=.5)
         args = ("measure", "--input", demo["files"][0], "--out-annotated", "result.png",
@@ -210,6 +211,28 @@ class CliTests(unittest.TestCase):
         self.invoke("--scope", "workspace", "--workspace-dir", self.dir, "--json", executable=INSTALL)
         self.assertTrue((self.dir/".agents"/"skills"/"leafdrop-ai"/"SKILL.md").is_file())
 
+    def test_disease_diagnose_search_and_tank_mix(self):
+        diag = self.invoke("disease-diagnose", "--demo", "wheat_stripe_rust_demo", "--crop", "wheat",
+                           "--roi", "0.15,0.15,0.85,0.85")
+        self.assertEqual(diag["primary_key"], "wheat_stripe_rust")
+        self.assertGreaterEqual(diag["severity_grade"], 2)
+        self.assertFalse(diag["lighting_adjusted"])
+
+        search = self.invoke("disease-search", "--crop", "wheat", "--keyword", "锈")
+        self.assertGreaterEqual(search["count"], 1)
+        self.assertEqual(search["diseases"][0]["key"], "wheat_stripe_rust")
+
+        mix = self.invoke("tank-mix", "--tank-volume-l", "15", "--formulation-type", "SC",
+                          "--dilution-ratio", "1500", "--adjuvant-key", "apg_0810")
+        self.assertAlmostEqual(mix["pesticide_amount"], 10.0)
+        self.assertEqual(mix["pesticide_unit"], "mL")
+
+        conflict = self.invoke("tank-mix", "--tank-volume-l", "15", "--pesticide-name", "枯草芽孢杆菌",
+                               "--formulation-type", "BIO", "--dilution-ratio", "500",
+                               "--secondary-agent", "copper_alkaline", "--adjuvant-key", "np_10")
+        levels = [a["level"] for a in conflict["alerts"]]
+        self.assertGreaterEqual(levels.count("danger"), 2)
+
     def test_portable_metadata_links_and_imports(self):
         text = (SKILL/"SKILL.md").read_text(encoding="utf-8")
         self.assertLessEqual(len(text.splitlines()), 180)
@@ -218,7 +241,7 @@ class CliTests(unittest.TestCase):
         desc = json.loads(re.search(r"^description: (.+)$", head, re.M)[1])
         self.assertTrue(0 < len(desc) < 1024)
         self.assertNotRegex(desc, "[<>]")
-        self.assertIn('version: "1.0.0"', head)
+        self.assertIn('version: "1.9.0"', head)
         links = re.findall(r"\]\(([^)]+)\)", body)
         self.assertGreaterEqual(len(links), 3)
         for link in links:

@@ -14,6 +14,9 @@ python leafdrop-ai/scripts/leafdrop_cli.py measure --demo dynamic_spreading --ou
 python leafdrop-ai/scripts/leafdrop_cli.py calibrate geometric
 python leafdrop-ai/scripts/leafdrop_cli.py optimize --no-silicone --batch-size 2
 python leafdrop-ai/scripts/leafdrop_cli.py backtest --n-budget 10 --n-seeds 3
+python leafdrop-ai/scripts/leafdrop_cli.py disease-diagnose --demo wheat_stripe_rust_demo --crop wheat
+python leafdrop-ai/scripts/leafdrop_cli.py disease-search --crop wheat --keyword 锈
+python leafdrop-ai/scripts/leafdrop_cli.py tank-mix --tank-volume-l 15 --formulation-type SC --dilution-ratio 1500 --adjuvant-key apg_0810
 python -m unittest discover -s tests -v
 python install_skill.py --target all --dry-run --json
 ```

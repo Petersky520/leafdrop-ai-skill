@@ -2,8 +2,8 @@
 name: leafdrop-ai
 description: "LeafDrop AI 用于叶面接触角、液滴润湿与动态铺展测量，农药助剂和壁材绿色替代、配方优化、多目标贝叶斯优化 MOBO、回测、田间减施情景核算与双层标定。Supports leaf contact angle, droplet wetting, green adjuvants and formulation optimization from images, video or trial tables. 适合离线研究分析，不用于凭顶视图测角、农药施用处方、药效认定或仪器认证。"
 metadata:
-  short-description: "叶面液滴润湿、绿色助剂筛选与多目标配方优化"
-  version: "1.0.0"
+  short-description: "叶面液滴润湿、病害初筛、配药桶混与多目标配方优化"
+  version: "1.9.0"
 ---
 
 # LeafDrop AI
@@ -100,6 +100,12 @@ python scripts/leafdrop_cli.py backtest --n-seeds 3 --n-budget 10
 - `report calibration` 分开呈现两层证据。
 - `report comprehensive` 汇总所选案例及工作区已保存的分析，指出缺失项。
 - 对明确请求的文件导出可直接指定 `--out`，不要把导出路径指向工作区 JSON。
+
+### 病害诊治与 WALES 桶混配药（v1.9.0）
+
+- `disease-diagnose --input leaf.jpg --crop auto`（支持 `--no-normalize-lighting`、`--roi l,t,r,b` 或 `--demo wheat_stripe_rust_demo`）输出病斑面积占比、严重度 0–5 级、候选病害、FRAC/IRAC 轮换药剂及协同绿色助剂；离线初筛仅作参考。
+- `disease-search --crop wheat --keyword 锈` 查询内置 18 种高频农作物病害农药知识库。
+- `tank-mix --tank-volume-l 15 --formulation-type SC --dilution-ratio 1500 --adjuvant-key apg_0810` 计算精准加药/助剂量、WALES 二次稀释顺序与铜/生防/有机硅配伍禁忌。
 
 ## 处理返回结果
 

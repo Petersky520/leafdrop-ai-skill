@@ -21,10 +21,10 @@ class FormulationTests(unittest.TestCase):
         self.path = Path(tmp.name)/"实验表.csv"
 
     def test_catalog_and_reproducible_cases(self):
-        self.assertEqual(len(db.ADJUVANT_DB), 32)
+        self.assertEqual(len(db.ADJUVANT_DB), 52)
         self.assertEqual(len(db.CROP_WETTABILITY_PROFILES), 4)
         self.assertEqual({k for k in db.ADJUVANT_DB if db.is_high_risk_adjuvant(k)},
-                         {"np_10", "dmf", "toluene", "xylene", "op_10"})
+                         {"np_10", "dmf", "toluene", "xylene", "op_10", "nmp", "triton_x100"})
         for key, n, seed, angle in zip(db.BUILTIN_CASES, (32, 30, 28), (114, 286, 389), (79.5888, 50.627, 50.6763)):
             rows, meta = db.load_builtin_dataset(key)
             self.assertEqual((len(rows), meta["seed"]), (n, seed))

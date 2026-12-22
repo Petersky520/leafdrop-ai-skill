@@ -121,3 +121,11 @@ JSON_OR_FILE 可为内联 JSON 或 UTF-8 文件路径。小麦配方示例为
   wetting 可用 `--input PATH [PATH ...]` 指定图像、序列或视频，省略则读取已保存测量。
   calibration 无已存几何数据时现场运行默认靶标。comprehensive 汇总指定或激活案例的已保存结果。
   默认 HTML。CSV 按 section、record、field、value 长表导出，Markdown 与 CSV 均为带 BOM 的 UTF-8。
+
+## 病害初筛、知识库与 WALES 桶混（v1.9.0）
+
+- `disease-diagnose (--input PATH | --demo PRESET) [--crop auto|wheat|rice|apple|cabbage|tomato|cucumber|corn] [--roi l,t,r,b] [--no-normalize-lighting]`
+  返回 `primary_key, primary_name, severity_grade, severity_label, lesion_area_pct, breakdown_pct, lighting_adjusted, candidates, recommended_pesticides, adjuvant_recommendations, disclaimer`。
+- `disease-search [--crop CROP] [--keyword TEXT] [--limit 1..30]` 离线检索内置 18 种高频病害与 FRAC/IRAC 用药方案。
+- `tank-mix --tank-volume-l L [--spray-volume-l-per-mu 30] [--pesticide-name TEXT] [--formulation-type WP|WDG|SC|CS|EW|ME|EC|SL|BIO] [--dilution-ratio R | --dosage-per-mu D] [--adjuvant-key KEY] [--adjuvant-dosage-pct P] [--secondary-agent none|copper_alkaline|microbial_bio|foliar_fertilizer|organosilicone]`
+  返回精准加药量、覆盖亩数、助剂用量、WALES 投料步骤与配伍风险提示。
